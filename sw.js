@@ -2,7 +2,7 @@
    目标：断网也能打开，更新能及时生效。
    策略：页面走 network-first（联网时永远最新，断网回落缓存）；
         图标等静态资源走 cache-first。 */
-const V = "memo-v06";
+const V = "memo-v07";
 const CORE = [
   "./index.html",
   "./manifest.webmanifest",
