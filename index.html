@@ -492,6 +492,37 @@ footer a{color:#8a94a3;}
   .qfoot span b{color:#c2b9a8;font-weight:400;}
 }
 .qend{text-align:center;font-size:11px;color:#cdc7bb;padding:16px 0 4px;letter-spacing:1px;}
+/* v0.7 多端同步 */
+.syncdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9c2b4;margin-right:7px;flex:0 0 9px;}
+.syncdot.on{background:#3f9d5a;box-shadow:0 0 0 3px rgba(63,157,90,.18);}
+.syncdot.err{background:#d2543a;}
+.syncdot.busy{background:#c99a2e;animation:spin 1s linear infinite;border-radius:50%;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.syncrow{display:flex;align-items:center;font-size:12.5px;color:#5c6878;margin-bottom:10px;}
+.synctip{font-size:11.5px;color:#94a0b0;line-height:1.7;margin-top:9px;}
+@media (min-width:821px){
+  .syncdesk{position:fixed;right:14px;bottom:14px;z-index:70;display:flex;align-items:center;gap:7px;
+    background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12px;
+    box-shadow:0 2px 10px rgba(30,50,80,.10);cursor:pointer;}
+  .syncdesk:hover{border-color:#b9c4d4;}
+}
+@media (max-width:820px){ .syncdesk{display:none;} }
+.syncpanel .bd{padding:0 16px 8px;}
+.syncfield{margin:12px 0 14px;}
+.syncfield label{display:block;font-size:12px;color:#77839a;margin-bottom:5px;}
+.syncfield input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line);
+  border-radius:8px;font-size:13px;font-family:inherit;background:#fbfaf7;}
+.syncfield input:focus{outline:none;border-color:#9fb2cb;background:#fff;}
+.syncok{background:#eef7ef;border:1px solid #bfe0c6;color:#2f7045;border-radius:8px;padding:9px 12px;
+  font-size:12px;line-height:1.7;margin-bottom:12px;}
+.syncwarn{background:#fdf5e8;border:1px solid #f0dcae;color:#8a6a22;border-radius:8px;padding:9px 12px;
+  font-size:12px;line-height:1.7;margin-bottom:12px;}
+.syncbtns{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px;}
+.syncbtns button{flex:1 1 auto;padding:9px 12px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;font-size:12.5px;cursor:pointer;font-family:inherit;color:#2b3a4f;}
+.syncbtns button.primary{background:#1f3864;color:#fff;border-color:#1f3864;}
+.syncbtns button.ghost{color:#98a3b3;}
+.syncbtns button:active{transform:translateY(1px);}
 
 /* ---------- v0.5 大目标 / 多级子目标（需求④） ---------- */
 .item.isgoal{border-left:3px solid var(--navy);}
@@ -628,7 +659,7 @@ header.top{padding-top:calc(10px + env(safe-area-inset-top, 0px));}
 <body>
 
 <header class="top">
-  <div class="brand">记忆便签<em>四象限 · v0.6</em></div>
+  <div class="brand">记忆便签<em>四象限 · v0.7</em></div>
   <div class="searchwrap">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" placeholder="搜记忆：比如「钢板报价」「张总 欠款」…" autocomplete="off">
@@ -755,11 +786,22 @@ header.top{padding-top:calc(10px + env(safe-area-inset-top, 0px));}
       </div>
     </div>
     <div class="card">
+      <h3>多端同步<span class="r">手机/电脑共用一份</span></h3>
+      <div class="cardbody">
+        <div class="syncrow">
+          <span class="syncdot" id="syncDot"></span>
+          <span class="synctxt" id="syncTxt">未开启 · 只存在这台设备</span>
+        </div>
+        <button class="bigbtn" id="meSync"><b>设置同步</b><span class="ar">›</span></button>
+        <div class="synctip">开启后，每台设备改完都会自动上传，打开页面时再拉最新；同一条两边都改也不会互相覆盖（按条合并，谁改得晚听谁的）。</div>
+      </div>
+    </div>
+    <div class="card">
       <h3>关于</h3>
       <div class="cardbody" style="font-size:12.5px;color:#7b8798;line-height:1.85">
-        记忆便签 v0.6 · 可装到桌面<br>
-        数据只存在这台设备的浏览器里，不上传任何服务器。<br>
-        多端同步：导出备份 JSON，放进坚果云同步盘，换设备导入即可。<br>
+        记忆便签 v0.7 · 可装到桌面<br>
+        数据默认只存这台设备；开启「多端同步」后，会存到你自己的 GitHub 仓库。<br>
+        手机、电脑打开同一个网址，数据自动合并（同一条两边都改，后改的赢）。<br>
         截图识别：待接入百炼 key。
       </div>
     </div>
@@ -774,7 +816,7 @@ header.top{padding-top:calc(10px + env(safe-area-inset-top, 0px));}
 </nav>
 
 <footer>
-  记忆便签 v0.6 · 数据存本机浏览器 ·
+  记忆便签 v0.7 · 数据存本机浏览器 ·
   <a href="#" id="fTrash">回收站</a> ·
   <a href="#" id="fArch">归档</a> ·
   <a href="#" id="fCheck">数据体检</a> ·
@@ -819,7 +861,7 @@ header.top{padding-top:calc(10px + env(safe-area-inset-top, 0px));}
 
 <script>
 /* =========================================================
-   记忆便签 v0.6（手机优先）
+   记忆便签 v0.7（手机优先）
    设计原则：
    1) 象限是算出来的，不是分类摆出来的（重要度/紧急度打分 → 象限）
    2) 手动拖 = 锁定，写进历史，7 天后提示是否解锁
@@ -869,10 +911,42 @@ function toggleDateFmt(){
 function lsGet(k, d){ try{ const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); flashSync(); }catch(e){ toast("本地存储满了，请先导出备份"); } }
 function flashSync(){
+  if(typeof syncOn === "function" && syncOn()){ syncSoon(); return; }
   const b = document.getElementById("syncbadge");
   b.textContent = "刚保存 " + new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"});
 }
-function save(){ S.items.forEach(migrateNote); lsSet(K_ITEMS, S.items); }
+/* v0.7：字段级修改时间。同步合并时按字段取「谁后改的」，避免整条被对方冲掉。
+   _mt = { title: 时间戳, imp: ..., ... }，只在值真的变了时更新 */
+const MT_FIELDS = ["title","note","due","imp","urg","q","lock","done","doneAt","doneQ","repeat","nextDue",
+                   "flagged","tags","people","prog","atts","parentId","staged","archived","touched"];
+function noteFieldTimes(){
+  const now = Date.now();
+  S.items.forEach(it=>{
+    if(!it._mt) it._mt = {};
+    if(it._mt.__init !== 1){
+      /* 第一次：用已有时间兜底，老数据初值统一取 touched/createdAt，避免一上来就全变「刚刚」 */
+      const base = it.touched || it.createdAt || "";
+      MT_FIELDS.forEach(f=>{ if(it._mt[f] === undefined) it._mt[f] = 0; });
+      it._mt.__init = 1; it._mt.__base = base;
+    }
+    /* 比上一次快照：变了就记 now；快照存 _snap（不参与同步比较，出去也没事，几个字节） */
+    if(!it._snap) it._snap = {};   /* 只放内存：不参与同步、不写 localStorage */
+    MT_FIELDS.forEach(f=>{
+      const v = JSON.stringify(it[f] === undefined ? null : it[f]);
+      if(it._snap[f] !== v){
+        if(it._snap[f] !== undefined || it._mt.__base === undefined){
+          it._mt[f] = now;
+        }
+        it._snap[f] = v;
+      }
+    });
+  });
+}
+function stripInternal(o){
+  /* 内部字段不进存储/不上云：_snap 只是比较快照 */
+  const out = Object.assign({}, o); delete out._snap; return out;
+}
+function save(){ S.items.forEach(migrateNote); noteFieldTimes(); lsSet(K_ITEMS, S.items.map(stripInternal)); }
 
 /* ---------- 时间 ---------- */
 function todayStr(d){ d = d || new Date(); const p = n => String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
@@ -1486,7 +1560,7 @@ async function openAttachment(itemId, attId){
   let blob = null;
   if(a.storage === "local") blob = await attGet(a.id);
   else if(a.url){ window.open(a.url, "_blank"); return; }
-  if(!blob){ toast("附件找不到了，可能被清理了"); return; }
+  if(!blob){ toast("这个附件只存在当初上传的那台设备上，换设备打不开"); return; }
   const url = URL.createObjectURL(blob);
   if(/^image\//.test(a.type)){
     const w = window.open("", "_blank");
@@ -1522,7 +1596,7 @@ function attSecHTML(it){
   return `<div class="secrow"><label>附件</label>
       <button class="attadd" data-act="attadd">+ 上传</button></div>
     ${rows || `<div class="empty" style="padding:10px 0;font-size:12px">合同、单据、截图、录音都能挂在这里</div>`}
-    <div class="autohint">存在这台设备上${list.length?"，共 "+list.length+" 个":""}；将来接服务器后可跨设备查看</div>`;
+    <div class="autohint">存在这台设备上${list.length?"，共 "+list.length+" 个":""}；${syncOn()?"附件文件不参与同步，去别的设备只能看到文件名":"开启多端同步后，条目会同步，但附件文件仍留在本机"}</div>`;
 }
 /* =========================================================
    象限浮窗（v0.4 需求⑥）
@@ -2742,6 +2816,394 @@ function initKeyboardGuard(){
   vv.addEventListener("scroll", sync);
 }
 
+
+/* ================================================================
+   v0.7 多端同步
+   把「全部条目」存成仓库里的一个 sync.json：
+   - 上传：Contents API PUT（成功后会拿到 commit sha，作为下次要带的 sha）
+   - 下拉：Contents API GET + ?ref=时间戳 防 CDN 缓存
+   合并规则（按条）：
+     同一 id 两边内容不同 → 比 it.updatedAt（没有就用 touched / createdAt），新的赢
+     只在一侧存在 → 直接保留
+   这样两台设备各记各的，不会互相冲掉；同一条都改，后改的覆盖先改的。
+   同 id 的字段取并集体（并集里取新值）——简化：以较新那条为准，进度流/附件数取较全的一边。
+   ================================================================ */
+const K_SYNC = "memo_sync_v1";       /* {owner, repo, path, token} */
+let _syncCfg = null;
+let _syncSha = null;                  /* 云端文件当前的 blob sha（PUT 时要带上） */
+let _syncBusy = false;
+let _syncTimer = null;
+let _syncLastErr = "";
+
+function syncCfg(){
+  if(_syncCfg === null){
+    try{ _syncCfg = JSON.parse(localStorage.getItem(K_SYNC) || "null") || {}; }catch(e){ _syncCfg = {}; }
+  }
+  return _syncCfg;
+}
+function syncOn(){ const c = syncCfg(); return !!(c.repo && c.token); }
+function syncSaveCfg(c){
+  _syncCfg = c;
+  try{ localStorage.setItem(K_SYNC, JSON.stringify(c)); }catch(e){}
+}
+function ghHeaders(c, extra){
+  const h = { "Accept": "application/vnd.github+json" };
+  if(c.token) h["Authorization"] = "token " + c.token;
+  if(extra) Object.assign(h, extra);
+  return h;
+}
+function ghApi(c, method, path, body){
+  const url = "https://api.github.com" + path;
+  return fetch(url, {
+    method,
+    headers: ghHeaders(c, body ? {"Content-Type":"application/json"} : null),
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store"
+  }).then(r => r.json().catch(()=>({})).then(j => ({ok: r.ok, status: r.status, data: j})));
+}
+function syncPath(){ return syncCfg().path || "sync.json"; }
+function syncRepoPath(){ const c = syncCfg(); return `/repos/${c.owner}/${c.repo}/contents/${encodeURIComponent(syncPath())}`; }
+
+/* 本地数据的「指纹」：用来判断是否需要上传 */
+function syncStamp(){
+  let h = 0;
+  const str = JSON.stringify(S.items.map(it=>[it.id, it.touched||"", it.done?1:0,
+    (it.prog||[]).length, (it.atts||[]).length, it.due||"", it.imp||0, it.lock||0]));
+  for(let i=0;i<str.length;i++){ h = ((h<<5) - h + str.charCodeAt(i)) | 0; }
+  return String(h);
+}
+
+/* ---------- 合并 ---------- */
+function itemTime(it){
+  /* 谁最后改的：updatedAt > touched > createdAt > 0 */
+  const a = it.updatedAt || "", b = it.touched || "", c = it.createdAt || "";
+  return a || b || c || "";
+}
+/* 字段级合并：同一 id 两边都改时，逐字段看谁的时间更新（而不是整条取一方，
+   否则 A 端改标题、B 端改重要度，后提交的一端会把另一端整个冲掉） */
+function mergeOne(l, r){
+  if(JSON.stringify(l) === JSON.stringify(r)) return l;
+  const lm = l._mt || {}, rm = r._mt || {};
+  const lBase = itemTime(l), rBase = itemTime(r);
+  const out = Object.assign({}, l);
+  MT_FIELDS.forEach(f=>{
+    const a = (lm[f] || 0), b = (rm[f] || 0);
+    if(a === b && String(l[f]) === String(r[f])) return;
+    /* 字段级谁后改听谁。都没有时间戳的老数据 → 整条时间兜底 */
+    const aw = a || (lm.__base ? 1 : 0); const bw = b || (rm.__base ? 1 : 0);
+    let takeR = false;
+    if(a || b) takeR = b > a;
+    else takeR = rBase > lBase;          /* 老数据无字段时间：整条较新者赢 */
+    if(a === b && (a || b)) takeR = false;
+    if(takeR) out[f] = r[f];
+  });
+  /* 同时间戳/老数据：完成态优先，别让「刚勾完」被对面旧状态盖回去 */
+  if(!(lm.done || rm.done || 0) && (typeof l.done === "boolean" || typeof r.done === "boolean")){
+    if(!isDone(l) && isDone(r)){ out.done = r.done; out.doneAt = r.doneAt; out.doneQ = r.doneQ; }
+  }
+  /* 进度/附件这类「只增不减」的集合：并集，不能只取一方 */
+  if(Array.isArray(l.prog) || Array.isArray(r.prog)){
+    const seen = new Set(); const merged = [];
+    (out.prog||[]).concat(l.prog||[], r.prog||[]).forEach(p=>{
+      if(!p) return; const k = (p.d||"") + "|" + (p.t||"");
+      if(!seen.has(k)){ seen.add(k); merged.push(p); }
+    });
+    merged.sort((a,b)=> String(b.d||"").localeCompare(String(a.d||"")));
+    out.prog = merged;
+  }
+  if(Array.isArray(l.atts) || Array.isArray(r.atts)){
+    const seen = new Set(); const merged = [];
+    (out.atts||[]).concat(l.atts||[], r.atts||[]).forEach(a=>{
+      if(!a || !a.id) return;
+      if(!seen.has(a.id)){ seen.add(a.id); merged.push(a); }
+    });
+    out.atts = merged;
+  }
+  out._mt = Object.assign({}, rm, lm);
+  MT_FIELDS.forEach(f=>{ out._mt[f] = Math.max(lm[f]||0, rm[f]||0); });
+  out._mt.__init = 1;
+  delete out._snap;    /* 快照下次 save 会重建 */
+  return out;
+}
+function mergeItems(local, remote){
+  const map = {};
+  (local||[]).forEach(it=>{ if(it&&it.id) map[it.id] = it; });
+  (remote||[]).forEach(r=>{
+    if(!r || !r.id) return;
+    const l = map[r.id];
+    if(!l){ map[r.id] = r; return; }
+    map[r.id] = mergeOne(l, r);
+  });
+  return Object.keys(map).map(k=> map[k]);
+}
+
+function syncSetStatus(kind, text){
+  _syncLastErr = kind === "err" ? text : "";
+  const dot = document.getElementById("syncDot");
+  const txt = document.getElementById("syncTxt");
+  const badge = document.getElementById("syncbadge");
+  if(dot) dot.className = "syncdot " + (kind === "on" ? "on" : kind === "busy" ? "busy" : kind === "err" ? "err" : "");
+  if(txt) txt.textContent = text;
+  if(badge) badge.textContent = kind === "err" ? "同步失败" : text.length > 16 ? text.slice(0,16)+"…" : text;
+  const desk = document.querySelector(".syncdesk span");
+  if(desk) desk.textContent = (kind === "on" ? "已同步" : kind === "busy" ? "同步中…" : kind === "err" ? "同步失败" : "未开启同步");
+}
+
+/* ---------- 拉取 ---------- */
+async function pullRemote(){
+  const c = syncCfg();
+  if(!c.repo || !c.token) return {ok:false, msg:"未配置"};
+  /* 防 CDN 缓存用 since 类的随机查询串：Contents API 不认 ?ref=随机值（会被当分支名 → 404） */
+  const sep = "?nocache=" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  const r = await ghApi(c, "GET", syncRepoPath() + sep);
+  if(r.ok){
+    try{
+      const j = JSON.parse(decodeURIComponent(escape(atob((r.data.content||"").replace(/\n/g,"")))));
+      _syncSha = r.data.sha || null;
+      return {ok:true, data:j};
+    }catch(e){ return {ok:false, msg:"云端文件解析失败"}; }
+  }
+  if(r.status === 404) return {ok:true, data:null};
+  return {ok:false, msg:"" + (r.data.message || ("HTTP " + r.status))};
+}
+
+/* ---------- 上传 ---------- */
+async function pushRemote(force){
+  const c = syncCfg();
+  if(!c.repo || !c.token) return {ok:false, msg:"未配置"};
+  /* dead = 墓碑：被删条目的 id + 删除时间。别人在合并时看到墓碑就不再把那条同步回来 */
+  const trash = (function(){ try{ return JSON.parse(localStorage.getItem(K_TRASH) || "[]"); }catch(e){ return []; } })();
+  const dead = {};
+  trash.forEach(t=>{ if(t && t.id) dead[t.id] = t.deletedAt || Date.now(); });
+  const pack = {
+    v: 2, updatedAt: new Date().toISOString(),
+    items: S.items.map(it=>{ const o = Object.assign({}, it); delete o._tmp; delete o._snap; return o; }),
+    dead: dead
+  };
+  const txt = JSON.stringify(pack);
+  const b64 = btoa(unescape(encodeURIComponent(txt)));
+  /* 先确认云端现有 sha（PUT 走别人改过的文件必须带 sha） */
+  let sha = _syncSha;
+  if(!sha){
+    const cur = await pullRemote();
+    if(cur.ok && cur.data) sha = _syncSha;
+  }
+  const body = { message: "sync: " + new Date().toLocaleString("zh-CN"), content: b64 };
+  if(sha) body.sha = sha;
+  const r = await ghApi(c, "PUT", syncRepoPath(), body);
+  if(r.ok){
+    _syncSha = r.data.content && r.data.content.sha || sha;
+    return {ok:true};
+  }
+  if(r.status === 409 || r.status === 422){
+    /* 冲突：云端被别人改了 → 拉下来合并再重传一次 */
+    return {ok:false, conflict:true, msg: r.data.message || "云端已更新"};
+  }
+  return {ok:false, msg: r.data.message || ("HTTP " + r.status)};
+}
+
+/* ---------- 同步一轮：先拉再合并再推 ---------- */
+async function syncNow(opts){
+  if(!syncOn()) return {ok:false, msg:"未开启"};
+  if(_syncBusy) return {ok:false, msg:"正在同步"};
+  _syncBusy = true;
+  syncSetStatus("busy", "同步中…");
+  try{
+    const got = await pullRemote();
+    if(!got.ok){ syncSetStatus("err", "同步失败：" + got.msg); return got; }
+    let merged = 0;
+    if(got.data && Array.isArray(got.data.items)){
+      const before = S.items.length;
+      let out = mergeItems(S.items, got.data.items);
+      /* 墓碑：云端已删的条目，本地若还留着（且不是本机更晚改过的）就跟着删掉 */
+      const dead = got.data.dead || {};
+      const deadIds = Object.keys(dead);
+      if(deadIds.length){
+        const gone = new Set(deadIds);
+        const trashed = (function(){ try{ return JSON.parse(localStorage.getItem(K_TRASH) || "[]"); }catch(e){ return []; } })();
+        const localGone = new Map(trashed.map(t=>[t.id, t.deletedAt||0]));
+        const moved = [];
+        out = out.filter(it=>{
+          if(!gone.has(it.id)) return true;
+          const dt = dead[it.id] || 0;
+          const lt = localGone.get(it.id) || 0;
+          /* 本地改得比删除还晚 → 说明本地是「删后又恢复/重新编辑过」，保留 */
+          const upd = (it._mt && (it._mt.title || it._mt.done || it._mt.due || 0)) || 0;
+          if(lt > dt && lt > upd) return true;
+          if(upd > dt) return true;
+          moved.push(it);      /* 别处删掉的，本机也放进回收站，还能找回 */
+          return false;
+        });
+        if(moved.length){
+          try{
+            const tr = JSON.parse(localStorage.getItem(K_TRASH) || "[]");
+            moved.forEach(it=> tr.unshift(Object.assign({}, it, {deletedAt: dead[it.id] || Date.now()})));
+            localStorage.setItem(K_TRASH, JSON.stringify(tr.slice(0, 200)));
+          }catch(e){}
+        }
+      }
+      /* 有没有变化？逐条比 JSON */
+      const outJson = JSON.stringify(out), curJson = JSON.stringify(S.items);
+      if(outJson !== curJson){
+        S.items = out;
+        merged = Math.abs(S.items.length - before) || 1;
+        S.items.forEach(migrateNote);
+        if(typeof lsSet === "function") lsSet(K_ITEMS, S.items);
+        renderAll();
+        if(merged) toast("已从其他设备同步 " + (S.items.length) + " 条");
+      }
+    }
+    /* 再推：把本地（合并后）的完整一份写回云端 */
+    const pu = await pushRemote();
+    if(!pu.ok){
+      if(pu.conflict){
+        /* 再试一轮：重新拉 sha 后重传 */
+        _syncSha = null;
+        const pu2 = await pushRemote(true);
+        if(!pu2.ok){ syncSetStatus("err", "上传失败：" + (pu2.msg||"")); return pu2; }
+      } else { syncSetStatus("err", "上传失败：" + (pu.msg||"")); return pu; }
+    }
+    syncSetStatus("on", "已同步 " + new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"}));
+    return {ok:true, merged};
+  } finally { _syncBusy = false; }
+}
+
+/* 改完本地后：延迟 1.2 秒推（合并多次修改，避免每敲一个字就一次网络） */
+function syncSoon(){
+  if(!syncOn()) return;
+  if(_syncTimer) clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(()=>{ syncNow().catch(()=>{}); }, 1200);
+}
+
+/* 设置面板 */
+function openSyncPanel(){
+  const c = syncCfg();
+  let m = document.getElementById("syncMask");
+  if(!m){
+    m = document.createElement("div");
+    m.className = "mask"; m.id = "syncMask";
+    m.innerHTML = `<div class="sheet syncpanel">
+      <div class="hd"><b>多端同步</b><button class="x" id="syncClose">关闭</button></div>
+      <div class="bd">
+        <div class="synctip" style="margin-top:0">把数据存到你自己的 GitHub 私有仓库里。换手机、换电脑，同一份备忘录。
+        只需要一个 <b>public_repo</b> 权限的 Token，不填密码。</div>
+        <div class="syncfield"><label>仓库 owner（你的 GitHub 用户名）</label><input id="syOwner" placeholder="例如 15888724788" autocomplete="off"></div>
+        <div class="syncfield"><label>仓库名 repo</label><input id="syRepo" placeholder="例如 memo-sync" autocomplete="off"></div>
+        <div class="syncfield"><label>Access Token（ghp_…，只放本设备浏览器里）</label><input id="syTok" type="password" placeholder="ghp_xxxxxxxx" autocomplete="off"></div>
+        <div class="synctip">没有仓库？点下面的「一键建仓库」会帮你在你的账号下建一个<b>私有</b>仓库（Token 需带 public_repo，私有仓库名不会公开）。</div>
+        <div class="syncbtns">
+          <button id="syCreate">一键建仓库</button>
+          <button class="primary" id="sySave">保存并同步</button>
+          <button id="syOff" class="ghost">关闭同步</button>
+          <button id="syLink">复制换设备用链接</button>
+        </div>
+        <div id="syncPanelMsg" style="font-size:12px;color:#8a94a0;line-height:1.7;margin-top:10px"></div>
+      </div></div>`;
+    document.body.appendChild(m);
+  }
+  document.getElementById("syOwner").value = c.owner || "";
+  document.getElementById("syRepo").value = c.repo || "memo-sync";
+  document.getElementById("syTok").value = c.token || "";
+  document.getElementById("syncPanelMsg").textContent = "";
+  m.classList.add("show");
+  document.getElementById("syncClose").onclick = ()=> m.classList.remove("show");
+  m.onclick = e=>{ if(e.target === m) m.classList.remove("show"); };
+
+  document.getElementById("sySave").onclick = async ()=>{
+    const owner = document.getElementById("syOwner").value.trim();
+    const repo = document.getElementById("syRepo").value.trim() || "memo-sync";
+    const token = document.getElementById("syTok").value.trim();
+    const msg = document.getElementById("syncPanelMsg");
+    if(!owner || !token){ msg.textContent = "owner 和 Token 必填"; return; }
+    syncSaveCfg({owner, repo, path:"sync.json", token});
+    msg.textContent = "校验 Token 与仓库…";
+    const r = await ghApi(syncCfg(), "GET", `/repos/${owner}/${repo}`);
+    if(!r.ok){
+      msg.textContent = "仓库访问失败：" + (r.data.message || r.status) + " —— 先点「一键建仓库」";
+      return;
+    }
+    const s = await syncNow();
+    if(s.ok){ msg.textContent = "✅ 已连上并同步"; m.classList.remove("show"); toast("多端同步已开启"); }
+    else { msg.textContent = "❌ " + (s.msg || "同步失败"); }
+  };
+  document.getElementById("syCreate").onclick = async ()=>{
+    const token = document.getElementById("syTok").value.trim();
+    const repo = document.getElementById("syRepo").value.trim() || "memo-sync";
+    const msg = document.getElementById("syncPanelMsg");
+    if(!token){ msg.textContent = "先填 Token"; return; }
+    msg.textContent = "正在建私有仓库 " + repo + " …";
+    const me = await  fetch("https://api.github.com/user", {headers: ghHeaders({token})}).then(r=>r.json()).catch(()=>({}));
+    if(!me.login){ msg.textContent = "Token 无效：" + (me.message||""); return; }
+    document.getElementById("syOwner").value = me.login;
+    const r = await ghApi({token}, "POST", "/user/repos", {name: repo, private: true,
+      description: "记忆便签 · 多端同步（私有）", auto_init: true});
+    if(r.ok){ msg.textContent = "仓库已建好（私有）。现在点「保存并同步」。"; }
+    else if(r.status === 422){ msg.textContent = "仓库已存在，直接点「保存并同步」。"; }
+    else { msg.textContent = "建仓库失败：" + (r.data.message || r.status); }
+  };
+  document.getElementById("syLink").onclick = async ()=>{
+    const c = syncCfg(), msg = document.getElementById("syncPanelMsg");
+    if(!c.owner || !c.repo || !c.token){ msg.textContent = "先保存好同步配置"; return; }
+    try{
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify({owner:c.owner, repo:c.repo, path:c.path||"sync.json", token:c.token}))))
+        .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+      const link = location.origin + location.pathname + "#sync=" + b64;
+      if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(link); msg.textContent = "已复制。发到另一台设备打开这个链接就会自动配好，然后手点一次「同步」。⚠ 链接含 Token，别发给别人。"; }
+      else { msg.textContent = link; }
+    }catch(e){ msg.textContent = "复制失败：" + e; }
+  };
+  document.getElementById("syOff").onclick = ()=>{
+    localStorage.removeItem(K_SYNC); _syncCfg = null; _syncSha = null;
+    syncSetStatus("", "未开启 · 只存在这台设备");
+    m.classList.remove("show");
+    toast("已关闭同步（云端文件不会删）");
+  };
+}
+
+/* 顶部徽标 / 桌面右下角小条 */
+function initSyncUI(){
+  /* v0.7：允许用链接带入同步配置（#sync=base64(cfg)），新设备打开链接即配置好，不用手填。
+     注意：链接里带 token，等于「谁拿到链接谁就能读写你这个仓库」→ 只在自己设备间传 */
+  try{
+    const m = /[#&]sync=([A-Za-z0-9_\-]+)/.exec(location.hash || "");
+    if(m && !syncOn()){
+      const cfg = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));
+      if(cfg && cfg.owner && cfg.repo && cfg.token){
+        syncSaveCfg({owner:cfg.owner, repo:cfg.repo, path:cfg.path||"sync.json", token:cfg.token});
+        history.replaceState(null, "", location.pathname + location.search);
+        toast("已用链接配置好同步");
+      }
+    }
+  }catch(e){}
+  const desk = document.createElement("div");
+  desk.className = "syncdesk";
+  desk.innerHTML = `<span class="syncdot" id="syncDotDesk"></span><span>未开启同步</span>`;
+  desk.onclick = openSyncPanel;
+  document.body.appendChild(desk);
+  document.getElementById("meSync").onclick = openSyncPanel;
+  if(syncOn()) syncSetStatus("on", "已开启 · 正在同步…");
+  else syncSetStatus("", "未开启 · 只存在这台设备");
+  /* 起一次同步（有配置才做） */
+  if(syncOn()){ setTimeout(()=>syncNow().catch(()=>{}), 800); }
+  /* 每 25 秒拉一次（页面可见时），保证另一台改的能最快看到 */
+  setInterval(()=>{
+    if(!syncOn() || document.hidden) return;
+    pullRemote().then(got=>{
+      if(!got.ok || !got.data || !Array.isArray(got.data.items)) return;
+      const out = mergeItems(S.items, got.data.items);
+      if(JSON.stringify(out) !== JSON.stringify(S.items)){
+        S.items = out; S.items.forEach(migrateNote);
+        lsSet(K_ITEMS, S.items); renderAll();
+        syncSetStatus("on", "已拉取其他设备的修改");
+      }
+    }).catch(()=>{});
+  }, 25000);
+  /* 切回前台也拉一次 */
+  document.addEventListener("visibilitychange", ()=>{
+    if(!document.hidden && syncOn()) { syncNow().catch(()=>{}); }
+  });
+}
+
 /* ---------- 事件绑定 ---------- */
 function boot(){
   S.items = lsGet(K_ITEMS, null);
@@ -2923,6 +3385,7 @@ function boot(){
   const _q = parseInt(_qs.get("q"), 10);
   if(_q >= 1 && _q <= 4) S.qp = _q;
   initVoice(); initPaste(); initImport(); initInfoPanel(); initMePage(); initMobilePager(); initPWA();
+  initSyncUI();          /* v0.7：多端同步（未配置时只是一行灰字，不联网） */
   const fbind = (id, fn)=>{ const el = document.getElementById(id); if(el) el.onclick = e=>{ e.preventDefault(); fn(); }; };
   fbind("fTrash", openTrashPanel); fbind("fArch", openArchivePanel); fbind("fCheck", openCheckup);
   switchTab(_qs.get("tab") === "inbox" ? "inbox" : "quad");
