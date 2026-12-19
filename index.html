@@ -628,7 +628,7 @@ header.top{padding-top:calc(10px + env(safe-area-inset-top, 0px));}
 <body>
 
 <header class="top">
-  <div class="brand">记忆便签<em>四象限 · v0.5</em></div>
+  <div class="brand">记忆便签<em>四象限 · v0.6</em></div>
   <div class="searchwrap">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" placeholder="搜记忆：比如「钢板报价」「张总 欠款」…" autocomplete="off">
@@ -757,7 +757,7 @@ header.top{padding-top:calc(10px + env(safe-area-inset-top, 0px));}
     <div class="card">
       <h3>关于</h3>
       <div class="cardbody" style="font-size:12.5px;color:#7b8798;line-height:1.85">
-        记忆便签 v0.5 · 可装到桌面<br>
+        记忆便签 v0.6 · 可装到桌面<br>
         数据只存在这台设备的浏览器里，不上传任何服务器。<br>
         多端同步：导出备份 JSON，放进坚果云同步盘，换设备导入即可。<br>
         截图识别：待接入百炼 key。
@@ -774,7 +774,7 @@ header.top{padding-top:calc(10px + env(safe-area-inset-top, 0px));}
 </nav>
 
 <footer>
-  记忆便签 v0.5 · 数据存本机浏览器 ·
+  记忆便签 v0.6 · 数据存本机浏览器 ·
   <a href="#" id="fTrash">回收站</a> ·
   <a href="#" id="fArch">归档</a> ·
   <a href="#" id="fCheck">数据体检</a> ·
@@ -819,7 +819,7 @@ header.top{padding-top:calc(10px + env(safe-area-inset-top, 0px));}
 
 <script>
 /* =========================================================
-   记忆便签 v0.5（手机优先）
+   记忆便签 v0.6（手机优先）
    设计原则：
    1) 象限是算出来的，不是分类摆出来的（重要度/紧急度打分 → 象限）
    2) 手动拖 = 锁定，写进历史，7 天后提示是否解锁
@@ -1337,6 +1337,7 @@ function ensureDropUI(){
       <div class="dico">📥</div>
       <div class="dtxt">松手就上传</div>
       <div class="dsub" id="dropTarget">挂到当前选中的这条</div>
+      <div class="dsub" style="margin-top:6px;opacity:.75">拖进备份 .json 则直接导入数据</div>
     </div>`;
   document.body.appendChild(ov);
   return ov;
@@ -1413,6 +1414,12 @@ function initDrop(){
     markDropHover(null);
     const files = [...(e.dataTransfer.files||[])];
     if(!files.length) return;
+
+    /* v0.6：拖进来的是导出的备份 .json → 走「导入备份」，而不是当附件挂到某条上 */
+    if(files.length === 1 && /\.json$/i.test(files[0].name)){
+      await applyBackupText(await files[0].text());
+      return;
+    }
 
     /* 落点判断：拖到了哪一条就挂哪一条，否则用当前选中 */
     let target = hitItemAt(e.clientX, e.clientY)
@@ -2418,6 +2425,33 @@ function initPaste(){
 }
 
 /* ---------- 导入 ---------- */
+/* 备份文本 → 合并入库。菜单选择与「把 .json 拖进窗口」共用这一段 */
+async function applyBackupText(text){
+  try{
+    const j = JSON.parse(text);
+    const arr = Array.isArray(j) ? j : (j.items || []);
+    if(!Array.isArray(arr) || !arr.length){ toast("这个文件里没有条目"); return; }
+    const merged = {};
+    /* 导入的数据后写，覆盖本机的同 id 记录——否则本机种子数据会把备份里的
+       进展流/附件字段冲掉，用户以为导入成功其实丢了内容 */
+    S.items.concat(arr).forEach(it=>{ if(it && it.id) merged[it.id] = it; });
+    S.items = Object.keys(merged).map(k=> merged[k]);
+    /* 附件还原：把备份里的 base64 写回 IndexedDB */
+    let nAtt = 0;
+    if(j.atts && typeof j.atts === "object"){
+      for(const id of Object.keys(j.atts)){
+        const a = j.atts[id];
+        if(!a || !a.data) continue;
+        try{
+          await attPut(id, b64ToBlob(a.data, a.type));
+          nAtt++;
+        }catch(e){}
+      }
+    }
+    save(); renderAll();
+    toast("导入 " + arr.length + " 条" + (nAtt ? "，附件 " + nAtt + " 个" : "") + "，重复的已合并");
+  }catch(err){ toast("文件读不了，要是导出的 JSON"); }
+}
 function initImport(){
   const inp = document.getElementById("fileImport");
   const btn = document.getElementById("meImport");
@@ -2427,32 +2461,7 @@ function initImport(){
     const f = inp.files && inp.files[0];
     if(!f) return;
     const rd = new FileReader();
-    rd.onload = async ()=>{
-      try{
-        const j = JSON.parse(rd.result);
-        const arr = Array.isArray(j) ? j : (j.items || []);
-        if(!Array.isArray(arr) || !arr.length){ toast("这个文件里没有条目"); return; }
-        const merged = {};
-        /* 导入的数据后写，覆盖本机的同 id 记录——否则本机种子数据会把备份里的
-           进展流/附件字段冲掉，用户以为导入成功其实丢了内容 */
-        S.items.concat(arr).forEach(it=>{ if(it && it.id) merged[it.id] = it; });
-        S.items = Object.keys(merged).map(k=> merged[k]);
-        /* 附件还原：把备份里的 base64 写回 IndexedDB */
-        let nAtt = 0;
-        if(j.atts && typeof j.atts === "object"){
-          for(const id of Object.keys(j.atts)){
-            const a = j.atts[id];
-            if(!a || !a.data) continue;
-            try{
-              await attPut(id, b64ToBlob(a.data, a.type));
-              nAtt++;
-            }catch(e){}
-          }
-        }
-        save(); renderAll();
-        toast("导入 " + arr.length + " 条" + (nAtt ? "，附件 " + nAtt + " 个" : "") + "，重复的已合并");
-      }catch(err){ toast("文件读不了，要是导出的 JSON"); }
-    };
+    rd.onload = ()=> applyBackupText(rd.result);
     rd.readAsText(f);
     inp.value = "";
   };
