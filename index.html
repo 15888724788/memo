@@ -3085,12 +3085,17 @@ function openSyncPanel(){
     m.innerHTML = `<div class="sheet syncpanel">
       <div class="hd"><b>多端同步</b><button class="x" id="syncClose">关闭</button></div>
       <div class="bd">
-        <div class="synctip" style="margin-top:0">把数据存到你自己的 GitHub 私有仓库里。换手机、换电脑，同一份备忘录。
-        只需要一个 <b>public_repo</b> 权限的 Token，不填密码。</div>
+        <div class="synctip" style="margin-top:0">把数据存进你自己的 GitHub 仓库的一个 <b>sync.json</b>，换手机、换电脑都是同一份。
+        用的是 <b>public_repo</b> 权限的 Token（不是密码）。
+        <br><b style="color:#a4231a">⚠ 这个仓库是公开的</b>——免费账号只能建公开仓库，所以里面的备忘录内容是任何人都能看到的。
+        别人要记私事的话，建议只记不涉密的。</div>
+        <div class="syncwarn">这个同步会把你的备忘录内容写进 GitHub 仓库的 <b>sync.json</b>。
+        免费账号只能建<b>公开仓库</b>，也就是说——<b>拿到仓库地址的人就能看到你记的内容</b>。
+        记私事、客户信息、金额的，建议先别开，或者只记不敏感的部分。</div>
         <div class="syncfield"><label>仓库 owner（你的 GitHub 用户名）</label><input id="syOwner" placeholder="例如 15888724788" autocomplete="off"></div>
         <div class="syncfield"><label>仓库名 repo</label><input id="syRepo" placeholder="例如 memo-sync" autocomplete="off"></div>
         <div class="syncfield"><label>Access Token（ghp_…，只放本设备浏览器里）</label><input id="syTok" type="password" placeholder="ghp_xxxxxxxx" autocomplete="off"></div>
-        <div class="synctip">没有仓库？点下面的「一键建仓库」会帮你在你的账号下建一个<b>私有</b>仓库（Token 需带 public_repo，私有仓库名不会公开）。</div>
+        <div class="synctip">没有仓库？点「一键建仓库」会在你账号下建一个<b>公开</b>仓库（免费套餐只能公开仓库；想私有得自己建好再填进来）。</div>
         <div class="syncbtns">
           <button id="syCreate">一键建仓库</button>
           <button class="primary" id="sySave">保存并同步</button>
@@ -3131,13 +3136,13 @@ function openSyncPanel(){
     const repo = document.getElementById("syRepo").value.trim() || "memo-sync";
     const msg = document.getElementById("syncPanelMsg");
     if(!token){ msg.textContent = "先填 Token"; return; }
-    msg.textContent = "正在建私有仓库 " + repo + " …";
+    msg.textContent = "正在建仓库 " + repo + " …";
     const me = await  fetch("https://api.github.com/user", {headers: ghHeaders({token})}).then(r=>r.json()).catch(()=>({}));
     if(!me.login){ msg.textContent = "Token 无效：" + (me.message||""); return; }
     document.getElementById("syOwner").value = me.login;
     const r = await ghApi({token}, "POST", "/user/repos", {name: repo, private: true,
-      description: "记忆便签 · 多端同步（私有）", auto_init: true});
-    if(r.ok){ msg.textContent = "仓库已建好（私有）。现在点「保存并同步」。"; }
+      description: "记忆便签 · 多端同步数据", auto_init: true});
+    if(r.ok){ msg.textContent = "仓库已建好（公开）。现在点「保存并同步」。"; }
     else if(r.status === 422){ msg.textContent = "仓库已存在，直接点「保存并同步」。"; }
     else { msg.textContent = "建仓库失败：" + (r.data.message || r.status); }
   };
